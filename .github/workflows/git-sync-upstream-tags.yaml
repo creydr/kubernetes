@@ -1,0 +1,34 @@
+name: Sync upstream tags
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  push:
+    branches:
+      - 'master'
+
+jobs:
+  sync-upstream-tags:
+    name: KinD node image
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: write
+    steps:
+
+      - name: Checkout Kubernetes
+        uses: actions/checkout@v4
+        with:
+          fetch-tags: "true"
+
+      - name: Add Kubernetes upstream
+        shell: bash
+        run: git remote add upstream https://github.com/kubernetes/kubernetes
+
+      - name: Sync tags
+        shell: bash
+        run: git fetch --tags upstream
+
+      - name: Push tags
+        shell: bash
+        run: git push --tags
